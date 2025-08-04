@@ -17,9 +17,9 @@ proxies:
  
 # 出站策略
 # 注意锚点必须放在引用的上方，可以集中把锚点全部放yaml的顶部。
-pr: &pr {type: select, proxies: [🚀 默认代理, ♻️ 自动智选, 🇭🇰 香港智选, 🇯🇵 日本智选, 🇺🇲 美国智选, 🇨🇳 台湾智选, 🇸🇬 狮城智选, 🌐 全部节点, 直连]}
+pr: &pr {type: select, proxies: [🚀 默认代理, ♻️ 自动智选, 🇭🇰 香港智选, 🇯🇵 日本智选, 🇺🇲 美国智选, 🇨🇳 台湾自动, 🇸🇬 狮城自动, 🌐 全部节点, 直连]}
 proxy-groups:
-  - {name: 🚀 默认代理, type: select, proxies: [♻️ 自动智选, 🇭🇰 香港智选, 🇯🇵 日本智选, 🇺🇲 美国智选, 🇨🇳 台湾智选, 🇸🇬 狮城智选, 🌐 全部节点]}
+  - {name: 🚀 默认代理, type: select, proxies: [♻️ 自动智选, 🇭🇰 香港智选, 🇯🇵 日本智选, 🇺🇲 美国智选, 🇨🇳 台湾自动, 🇸🇬 狮城自动, 🌐 全部节点]}
   - {name: 💬 Ai, type: select, proxies: [🇺🇲 美国智选, 🇺🇲 美国Trojan]}
   - {name: 📹 YouTube, <<: *pr}
   - {name: 📲 Telegram, <<: *pr}
@@ -28,13 +28,62 @@ proxy-groups:
   - {name: 🪟 Microsoft, <<: *pr}
   - {name: 🎮 Game, <<: *pr}
   - {name: 🐟 漏网之鱼, <<: *pr}
-  - {name: 🇭🇰 香港智选, type: smart, include-all: true, uselightgbm: ture, collectdata: true, interval: 300, filter: "(?=.*(港|HK|(?i)Hong))^((?!专线).)*$"}
-  - {name: 🇯🇵 日本智选, type: smart, include-all: true, uselightgbm: ture, collectdata: true, interval: 300, filter: "(?=.*(日|JP|(?i)Japan))^((?!专线).)*$" }
-  - {name: 🇺🇲 美国智选, type: smart, include-all: true, uselightgbm: ture, collectdata: true, interval: 300, filter: "(?=.*(美|US|(?i)States|America))^((?!专线).)*$"}
-  - {name: 🇺🇲 美国Trojan, type: smart, include-all: true, uselightgbm: ture, collectdata: true, interval: 300, filter: "(?=.*(美|US|(?i)States|America))(?=.*Trojan)^((?!专线).)*$"}
-  - {name: 🇨🇳 台湾智选, type: smart, include-all: true, uselightgbm: ture, collectdata: true, interval: 300, filter: "(?=.*(台|新北|彰化|TW|Taiwan))^((?!专线).)*$" }
-  - {name: 🇸🇬 狮城智选, type: smart, include-all: true, uselightgbm: ture, collectdata: true, interval: 300, filter: "(新加坡|坡|狮城|SG|Singapore)" }
-  - {name: ♻️ 自动智选, type: smart, include-all: true, uselightgbm: ture, collectdata: true, interval: 300, filter: "^((?!(专线)).)*$"}
+  - name: 🇭🇰 香港智选
+    输入: smart
+    include-all: true
+    uselightgbm: true
+    collectdata: false
+    health-check: 
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 60
+      tolerance: 2
+    strategy: sticky-sessions
+    interval: 300
+    filter: "(?=.*(港|HK|(?i)Hong))^((?!专线).)*$"
+  - name: 🇯🇵 日本智选
+    type: smart
+    include-all: true
+    uselightgbm: true
+    collectdata: false
+    health-check: 
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 60
+      tolerance: 2
+    strategy: sticky-sessions
+    interval: 300
+    filter: "(?=.*(日|JP|(?i)Japan))^((?!专线).)*$"
+  - name: 🇺🇲 美国智选
+    type: smart
+    include-all: true
+    uselightgbm: true
+    collectdata: false
+    health-check: 
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 60
+      tolerance: 2
+    strategy: sticky-sessions
+    interval: 300
+    filter: "(?=.*(美|US|(?i)States|America))^((?!专线).)*$"
+  - {name: 🇺🇲 美国Trojan, type: url-test, include-all: true, tolerance: 50, interval: 300, filter: "(?=.*(美|US|(?i)States|America))(?=.*Trojan)^((?!专线).)*$"}
+  - {name: 🇨🇳 台湾自动, type: url-test, include-all: true, tolerance: 50, interval: 300, filter: "(?=.*(台|新北|彰化|TW|Taiwan))^((?!专线).)*$" }
+  - {name: 🇸🇬 狮城自动, type: url-test, include-all: true, tolerance: 50, interval: 300, filter: "(新加坡|坡|狮城|SG|Singapore)" }
+  - name: ♻️ 自动智选
+    type: smart
+    include-all: true
+    policy-priority: ".*(香港|HK).*:1.2"
+    uselightgbm: true
+    collectdata: false
+    health-check: 
+      enable: true
+      url: https://www.gstatic.com/generate_204
+      interval: 60
+      tolerance: 2
+    strategy: sticky-sessions
+    interval: 300
+    filter: "^((?!(专线)).)*$"
   - {name: 🇩🇪 德国节点, type: select, include-all: true,filter: (德国)}
   - {name: 🌐 全部节点, type: select, include-all: true}
 
@@ -42,6 +91,7 @@ proxy-groups:
 # 此规则部分没有做防泄露处理，因为弊严重大于利！
 rules:
   - RULE-SET,private_domain,直连
+  - RULE-SET,apple_cn_domain,🍎 Apple
   - RULE-SET,apple_domain,🍎 Apple
   - RULE-SET,ai,💬 Ai
   - RULE-SET,youtube_domain,📹 YouTube
@@ -72,7 +122,8 @@ rule-providers:
   playstation: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/playstation.mrs"}
   nintendo: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/nintendo.mrs"}
   microsoft_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft.mrs"}
-  apple_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-cn.mrs"}
+  apple_cn_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-cn.mrs"}
+  apple_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple.mrs"}
   gfw_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/gfw.mrs"}
   geolocation-!cn: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs"}
   cn_domain: { <<: *domain, url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs"}
